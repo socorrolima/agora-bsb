@@ -143,6 +143,15 @@ body{font-family:'Newsreader',Georgia,serif;background:var(--bg);color:var(--ink
 
 <script>
 const DADOS_URL = 'https://raw.githubusercontent.com/socorrolima/agora-bsb-dados/main';
+// Texto vindo dos portais (ementa, autor, descrição…) é escapado antes de ir para
+// innerHTML; links só são aceitos se forem http(s).
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function urlSegura(u) {
+  try { const x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? esc(x.href) : ''; }
+  catch { return ''; }
+}
 async function carregarJSON(nome) {
   const resp = await fetch(`${DADOS_URL}/${nome}`, { cache: 'no-cache' });
   if (!resp.ok) throw new Error(`${nome}: HTTP ${resp.status}`);
@@ -306,12 +315,12 @@ function abrirFicha(nome) {
 
   const renderLista = lista => lista.length
     ? lista.map(pr => `<div class="prop-mini">
-        <div class="prop-mini-num">${pr.numero||''} · ${pr.ano||''}</div>
-        <div class="prop-mini-ementa">${pr.ementa||'—'}</div>
+        <div class="prop-mini-num">${esc(pr.numero)} · ${esc(pr.ano)}</div>
+        <div class="prop-mini-ementa">${esc(pr.ementa||'—')}</div>
         <div class="prop-mini-tags">
-          <span class="tag tipo">${pr.tipo||''}</span>
-          ${pr.status ? `<span class="tag tipo">${pr.status}</span>` : ''}
-          ${pr.link ? `<a class="prop-mini-link" href="${pr.link}" target="_blank" rel="noopener">↗ ver no PLE</a>` : ''}
+          <span class="tag tipo">${esc(pr.tipo)}</span>
+          ${pr.status ? `<span class="tag tipo">${esc(pr.status)}</span>` : ''}
+          ${urlSegura(pr.link) ? `<a class="prop-mini-link" href="${urlSegura(pr.link)}" target="_blank" rel="noopener">↗ ver no PLE</a>` : ''}
         </div>
       </div>`).join('')
     : '<div class="modal-empty">Nenhum projeto neste tema.</div>';

@@ -655,6 +655,15 @@ body {
 
 <script>
 const DADOS_URL = 'https://raw.githubusercontent.com/socorrolima/agora-bsb-dados/main';
+// Texto vindo dos portais (ementa, autor, descrição…) é escapado antes de ir para
+// innerHTML; links só são aceitos se forem http(s).
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function urlSegura(u) {
+  try { const x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? esc(x.href) : ''; }
+  catch { return ''; }
+}
 async function carregarJSON(nome) {
   const resp = await fetch(`${DADOS_URL}/${nome}`, { cache: 'no-cache' });
   if (!resp.ok) throw new Error(`${nome}: HTTP ${resp.status}`);
@@ -725,14 +734,16 @@ function renderFeed() {
   const pg = filtrado.slice(pagina * POR_PAG, (pagina + 1) * POR_PAG);
   if (!pg.length) { document.getElementById('feed').innerHTML = '<div class="empty">Nenhum resultado.</div>'; document.getElementById('pagination').innerHTML = ''; return; }
   const ORDER = ['saude','educacao','assistencia_social','habitacao','seguranca'];
-  document.getElementById('feed').innerHTML = pg.map(p => {
+  const base = pagina * POR_PAG;
+  document.getElementById('feed').innerHTML = pg.map((p, i) => {
     const temas = p.temas || [];
     const cls = temas.length > 1 ? 'multi' : (ORDER.find(t => temas.includes(t)) || '');
-    const tags = temas.map(t => `<span class="tag ${t}">${TEMA_LABEL[t]||t}</span>`).join('');
-    const linkHtml = p.link ? `<a class="prop-link" href="${p.link}" target="_blank" rel="noopener">↗ PLE</a>` : '';
-    return `<div class="prop-item ${cls}" onclick="abrirModal(${JSON.stringify(p).replace(/"/g,'&quot;')})">
-      <div class="prop-header"><span class="prop-num">${p.numero||''}</span><span class="prop-ementa">${p.ementa||'—'}</span></div>
-      <div class="prop-meta">${tags}<span class="tag tipo">${p.tipo||''}</span><span class="prop-autor">${p.autor||''}</span>${linkHtml}</div>
+    const tags = temas.map(t => `<span class="tag ${esc(t)}">${esc(TEMA_LABEL[t]||t)}</span>`).join('');
+    const link = urlSegura(p.link);
+    const linkHtml = link ? `<a class="prop-link" href="${link}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗ PLE</a>` : '';
+    return `<div class="prop-item ${cls}" onclick="abrirModal(filtrado[${base + i}])">
+      <div class="prop-header"><span class="prop-num">${esc(p.numero)}</span><span class="prop-ementa">${esc(p.ementa||'—')}</span></div>
+      <div class="prop-meta">${tags}<span class="tag tipo">${esc(p.tipo)}</span><span class="prop-autor">${esc(p.autor)}</span>${linkHtml}</div>
     </div>`;
   }).join('');
   renderPagination(filtrado.length);
@@ -756,9 +767,9 @@ function renderParlamentares() {
   const s = Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,8);
   document.getElementById('parlamentares-list').innerHTML = s.map(([nome,n]) => {
     const ini = nome.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('');
-    return `<div class="parl-item" onclick="buscarAutor('${nome.replace(/'/g,"\\'")}')">
-      <div class="avatar">${ini}</div>
-      <div class="parl-info"><div class="parl-name">${nome}</div></div>
+    return `<div class="parl-item" data-autor="${esc(nome)}" onclick="buscarAutor(this.dataset.autor)">
+      <div class="avatar">${esc(ini)}</div>
+      <div class="parl-info"><div class="parl-name">${esc(nome)}</div></div>
       <div class="parl-count">${n}</div>
     </div>`;
   }).join('');
@@ -776,7 +787,7 @@ function renderStatusBars() {
   const s = Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5); const max=s[0]?.[1]||1;
   const cores=['#C84B2F','#1B4F8A','#1A6B4A','#7B5EA7','#B87C2A'];
   document.getElementById('status-bars').innerHTML = s.map(([v,n],i)=>`
-    <div class="bar-row"><div class="bar-label" title="${v}">${v.length>14?v.slice(0,14)+'…':v}</div>
+    <div class="bar-row"><div class="bar-label" title="${esc(v)}">${esc(v.length>14?v.slice(0,14)+'…':v)}</div>
     <div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/max*100)}%;background:${cores[i]}"></div></div>
     <div class="bar-val">${n}</div></div>`).join('');
 }
@@ -786,7 +797,7 @@ function renderTipoBars() {
   const s = Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5); const max=s[0]?.[1]||1;
   const cores=['#1B4F8A','#C84B2F','#1A6B4A','#7B5EA7','#B87C2A'];
   document.getElementById('tipo-bars').innerHTML = s.map(([v,n],i)=>`
-    <div class="bar-row"><div class="bar-label" title="${v}">${v.length>14?v.slice(0,14)+'…':v}</div>
+    <div class="bar-row"><div class="bar-label" title="${esc(v)}">${esc(v.length>14?v.slice(0,14)+'…':v)}</div>
     <div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/max*100)}%;background:${cores[i]}"></div></div>
     <div class="bar-val">${n}</div></div>`).join('');
 }
@@ -798,7 +809,8 @@ function abrirModal(p) {
   document.getElementById('m-tipo').textContent = p.tipo||'—';
   document.getElementById('m-status').textContent = p.status||'—';
   document.getElementById('m-temas').textContent = (p.temas||[]).map(t=>TEMA_LABEL[t]||t).join(', ')||'—';
-  document.getElementById('m-link-wrap').innerHTML = p.link ? `<a class="modal-link" href="${p.link}" target="_blank" rel="noopener">↗ Ver no PLE/CLDF</a>` : '';
+  const link = urlSegura(p.link);
+  document.getElementById('m-link-wrap').innerHTML = link ? `<a class="modal-link" href="${link}" target="_blank" rel="noopener">↗ Ver no PLE/CLDF</a>` : '';
   document.getElementById('modal').classList.add('open');
 }
 
@@ -894,7 +906,7 @@ function adicionarMsg(role, texto, thinking=false) {
   const msgs = document.getElementById('chat-messages');
   const div = document.createElement('div');
   div.className = `chat-msg ${role}`; div.id = id;
-  div.innerHTML = `<div class="chat-bubble${thinking?' thinking':''}">${texto.replace(/\n/g,'<br>')}</div>`;
+  div.innerHTML = `<div class="chat-bubble${thinking?' thinking':''}">${esc(texto).replace(/\n/g,'<br>')}</div>`;
   msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight;
   return id;
 }

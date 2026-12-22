@@ -121,6 +121,15 @@ body{font-family:'Newsreader',Georgia,serif;background:var(--bg);color:var(--ink
 
 <script>
 const DADOS_URL = 'https://raw.githubusercontent.com/socorrolima/agora-bsb-dados/main';
+// Texto vindo dos portais (ementa, autor, descrição…) é escapado antes de ir para
+// innerHTML; links só são aceitos se forem http(s).
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function urlSegura(u) {
+  try { const x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? esc(x.href) : ''; }
+  catch { return ''; }
+}
 async function carregarJSON(nome) {
   const resp = await fetch(`${DADOS_URL}/${nome}`, { cache: 'no-cache' });
   if (!resp.ok) throw new Error(`${nome}: HTTP ${resp.status}`);
@@ -218,7 +227,7 @@ function renderLista() {
       : temas.includes('saude') ? 'saude' : 'educacao';
 
     const tags = temas.map(t =>
-      `<span class="tag ${t}">${t === 'saude' ? 'Saúde' : 'Educação'}</span>`
+      `<span class="tag ${esc(t)}">${t === 'saude' ? 'Saúde' : 'Educação'}</span>`
     ).join('');
 
     const desc = (p.descricao || '').replace(/\n/g, ' ').slice(0, 200);
@@ -226,14 +235,14 @@ function renderLista() {
 
     return `<div class="dodf-item ${cls}">
       <div class="item-header">
-        <span class="item-tipo">${p.tipo || 'Publicação'}</span>
-        <span class="item-desc">${desc}${desc.length >= 200 ? '...' : ''}</span>
+        <span class="item-tipo">${esc(p.tipo || 'Publicação')}</span>
+        <span class="item-desc">${esc(desc)}${desc.length >= 200 ? '...' : ''}</span>
       </div>
       <div class="item-meta">
         ${tags}
-        ${p.secretaria ? `<span class="item-secretaria">${p.secretaria.split('>')[0].trim().slice(0,60)}</span>` : ''}
+        ${p.secretaria ? `<span class="item-secretaria">${esc(p.secretaria.split('>')[0].trim().slice(0,60))}</span>` : ''}
         ${data ? `<span class="item-data">${data}</span>` : ''}
-        ${p.link ? `<a class="item-link" href="${p.link}" target="_blank" rel="noopener">↗ ver no DODF</a>` : ''}
+        ${urlSegura(p.link) ? `<a class="item-link" href="${urlSegura(p.link)}" target="_blank" rel="noopener">↗ ver no DODF</a>` : ''}
       </div>
     </div>`;
   }).join('');
