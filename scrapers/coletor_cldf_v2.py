@@ -13,6 +13,7 @@ Expandido em 02/10/2026:
 """
 
 import os
+import re
 import sys
 import time
 import logging
@@ -90,7 +91,7 @@ def buscar_proposicoes_por_tema(sessao, codigo_tema, nome_tema, ano):
             break
 
         for p in items:
-            prop = normalizar_proposicao(p, nome_tema)
+            prop = normalizar_proposicao(p, nome_tema, ano)
             if prop:
                 todas.append(prop)
 
@@ -105,17 +106,27 @@ def buscar_proposicoes_por_tema(sessao, codigo_tema, nome_tema, ano):
     return todas
 
 
-def normalizar_proposicao(p, nome_tema):
+def normalizar_proposicao(p, nome_tema, ano_consulta):
+    """
+    Campos da API do PLE (conferidos em 22/12/2026): o número vem em
+    "siglaNumeroAno" ("PL 2557/2026"), o autor em "autoria", a fase em "etapa".
+    "ano", "autores" e "situacaoProposicao" vêm nulos.
+    """
     prop_id = p.get("id")
-    numero = p.get("numero") or p.get("numeroProposicao")
-    tipo = p.get("tipoProposicao") or p.get("tipo") or ""
-    if isinstance(tipo, dict):
-        tipo = tipo.get("nome", tipo.get("descricao", ""))
-    if not (prop_id or numero):
+    sigla = (p.get("siglaNumeroAno") or "").strip()
+    if not (prop_id or sigla):
         return None
 
-    ementa = p.get("ementa") or p.get("texto") or ""
+    tipo = p.get("tipoProposicao") or ""
+    if isinstance(tipo, dict):
+        tipo = tipo.get("nome", tipo.get("descricao", ""))
+
     ano = p.get("ano")
+    m = re.search(r"/(\d{4})$", sigla)
+    if m:
+        ano = int(m.group(1))
+    if not ano:
+        ano = ano_consulta
 
     autores = p.get("autores") or p.get("autoria") or []
     if isinstance(autores, list):
@@ -126,17 +137,18 @@ def normalizar_proposicao(p, nome_tema):
     else:
         nomes_autores = str(autores)
 
-    situacao = p.get("situacao") or p.get("status") or ""
+    situacao = p.get("situacaoProposicao") or p.get("etapa") or ""
     if isinstance(situacao, dict):
         situacao = situacao.get("nome", situacao.get("descricao", ""))
 
-    chave = f"{tipo} {numero}/{ano}".strip() if numero else f"PLE-{prop_id}"
+    # Sem sigla (raro), a chave cai para o id do PLE, que também é único.
+    chave = sigla or f"PLE-{prop_id}"
 
     return {
         "numero": chave,
         "ple_id": prop_id,
         "tipo": str(tipo)[:80],
-        "ementa": str(ementa)[:800],
+        "ementa": str(p.get("ementa") or "")[:800],
         "autor": nomes_autores[:300],
         "temas": [normalizar_tema_local(nome_tema)],
         "tema_oficial": nome_tema,
