@@ -6,6 +6,7 @@ import hashlib
 import logging
 import os
 import re
+import unicodedata
 from datetime import datetime, timezone
 
 import requests
@@ -69,23 +70,6 @@ def hash_texto(texto: str) -> str:
     return hashlib.md5(texto.strip().lower().encode("utf-8")).hexdigest()[:16]
 
 
-def registrar_coleta(supabase, fonte: str, status: str, registros: int, detalhe: str = "") -> None:
-    """
-    Grava resultado da execução na tabela coleta_log.
-    Permite monitorar pelo painel se algum coletor parou de funcionar.
-    """
-    try:
-        supabase.table("coleta_log").insert({
-            "fonte": fonte,
-            "status": status,          # 'ok' | 'erro' | 'vazio'
-            "registros": registros,
-            "detalhe": detalhe[:500],
-            "executado_em": agora_utc(),
-        }).execute()
-    except Exception as e:
-        log.error(f"Falha ao registrar log de coleta: {e}")
-
-
 # Filtro negativo do classificador DODF — evita falsos positivos comuns
 EXCLUSOES_CLASSIFICADOR = [
     "saúde financeira",
@@ -103,10 +87,16 @@ def classificar_com_exclusoes(texto: str, tema_sugerido: str) -> list[str]:
     Confirma o tema sugerido pelo termo de busca,
     aplicando o filtro negativo de exclusões.
     """
-    texto_lower = texto.lower()
-    if any(exc in texto_lower for exc in EXCLUSOES_CLASSIFICADOR):
+    texto_norm = _sem_acentos(texto)
+    if any(_sem_acentos(exc) in texto_norm for exc in EXCLUSOES_CLASSIFICADOR):
         return []
     return [tema_sugerido]
+
+
+def _sem_acentos(texto: str) -> str:
+    """Minúsculas e sem acentos: 'Saúde' e 'saude' batem na lista de exclusões."""
+    decomposto = unicodedata.normalize("NFD", texto.lower())
+    return "".join(c for c in decomposto if unicodedata.category(c) != "Mn")
 
 
 def setup_logging() -> None:

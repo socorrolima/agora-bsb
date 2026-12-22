@@ -1,0 +1,8 @@
+# Só o que a imagem dos coletores precisa (lista de permissão).
+*
+!requirements.txt
+!scrapers/
+!tests/
+!docker/
+**/__pycache__
+**/*.log

@@ -10,7 +10,7 @@ IDs de demandante confirmados em 17/08/2026:
                           1379,2212,4248,5142,5162,5447,5528,5585,5676)
   Educacao: 697 + filhos (701,716,722,1134,1189)
 
-Roda via GitHub Actions diariamente.
+Roda no homelab (contêiner agora-coletores), dias úteis às 6h.
 """
 
 import os
@@ -20,17 +20,14 @@ import logging
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(__file__))
-from comum import agora_utc, criar_sessao, registrar_coleta, setup_logging, hash_texto
+from comum import agora_utc, criar_sessao, setup_logging
+from banco import conectar, registrar_coleta, upsert
 
-from supabase import create_client
 from dotenv import load_dotenv
 
 load_dotenv()
 setup_logging()
 log = logging.getLogger("agora.dodf")
-
-SUPABASE_URL = os.environ["SUPABASE_URL"].strip()
-SUPABASE_KEY = os.environ["SUPABASE_KEY"].strip()
 
 DODF_API = "https://www.dodf.df.gov.br/dodf/jornal/diario"
 
@@ -141,19 +138,10 @@ def deduplicar(todas: list[dict]) -> list[dict]:
     return list(por_id.values())
 
 
-def salvar(supabase, publicacoes: list[dict]) -> int:
-    if not publicacoes:
-        return 0
-    salvos = 0
-    for i in range(0, len(publicacoes), 50):
-        bloco = publicacoes[i:i + 50]
-        try:
-            supabase.table("publicacoes_dodf").upsert(
-                bloco, on_conflict="numero,fonte"
-            ).execute()
-            salvos += len(bloco)
-        except Exception as e:
-            log.error(f"Erro ao salvar lote {i//50+1}: {e}")
+def salvar(conn, publicacoes: list[dict]) -> int:
+    """Tudo numa transação: ou entra a coleta inteira, ou nada (e o erro vai para o log)."""
+    salvos = upsert(conn, "publicacoes_dodf", publicacoes, ("numero", "fonte"))
+    conn.commit()
     return salvos
 
 
@@ -164,7 +152,15 @@ def main():
         log.info(f"Fim de semana ({hoje.strftime('%A')}) — DODF nao publica.")
         return
 
-    supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+    with conectar("dodf") as conn:
+        try:
+            coletar(conn, hoje)
+        except Exception as e:
+            registrar_coleta(conn, "DODF", "erro", 0, str(e))
+            raise
+
+
+def coletar(conn, hoje):
     sessao = criar_sessao(total_retries=3, backoff=2.0)
     sessao.headers.update({
         "Content-Type": "application/x-www-form-urlencoded",
@@ -186,9 +182,9 @@ def main():
     todas = deduplicar(saude + educacao)
     log.info(f"Total unico: {len(todas)}")
 
-    salvos = salvar(supabase, todas)
+    salvos = salvar(conn, todas)
     status = "ok" if salvos > 0 else "vazio"
-    registrar_coleta(supabase, "DODF", status, salvos)
+    registrar_coleta(conn, "DODF", status, salvos)
     log.info(f"Coleta DODF finalizada: {salvos} registros salvos")
 
 

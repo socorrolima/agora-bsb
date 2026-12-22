@@ -19,18 +19,15 @@ import logging
 import unicodedata
 
 sys.path.insert(0, os.path.dirname(__file__))
-from comum import agora_utc, criar_sessao, registrar_coleta, setup_logging
+from comum import agora_utc, criar_sessao, setup_logging
+from banco import conectar, registrar_coleta, upsert
 
-from supabase import create_client
 from dotenv import load_dotenv
 from datetime import datetime
 
 load_dotenv()
 setup_logging()
 log = logging.getLogger("agora.cldf")
-
-SUPABASE_URL = os.environ["SUPABASE_URL"].strip()
-SUPABASE_KEY = os.environ["SUPABASE_KEY"].strip()
 
 API_BASE = "https://ple.cl.df.gov.br/pleservico/api/public"
 
@@ -164,24 +161,19 @@ def deduplicar(proposicoes):
     return list(por_chave.values())
 
 
-def salvar(supabase, proposicoes):
-    if not proposicoes:
-        return 0
-    salvos = 0
-    for i in range(0, len(proposicoes), 50):
-        bloco = proposicoes[i:i + 50]
-        try:
-            supabase.table("proposicoes").upsert(
-                bloco, on_conflict="numero,fonte"
-            ).execute()
-            salvos += len(bloco)
-        except Exception as e:
-            log.error(f"Erro ao salvar lote: {e}")
+def salvar(conn, proposicoes):
+    """Tudo numa transação: ou entra a coleta inteira, ou nada (e o erro vai para o log)."""
+    salvos = upsert(conn, "proposicoes", proposicoes, ("numero", "fonte"))
+    conn.commit()
     return salvos
 
 
 def main():
-    supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
+    with conectar("cldf") as conn:
+        coletar(conn)
+
+
+def coletar(conn):
     sessao = criar_sessao()
 
     try:
@@ -195,14 +187,14 @@ def main():
                 todas.extend(buscar_proposicoes_por_tema(sessao, codigo, nome, ano))
 
         unicas = deduplicar(todas)
-        salvos = salvar(supabase, unicas)
+        salvos = salvar(conn, unicas)
 
         status = "ok" if salvos > 0 else "vazio"
-        registrar_coleta(supabase, "CLDF", status, salvos)
+        registrar_coleta(conn, "CLDF", status, salvos)
         log.info(f"Coleta CLDF finalizada: {salvos} registros salvos")
 
     except Exception as e:
-        registrar_coleta(supabase, "CLDF", "erro", 0, str(e))
+        registrar_coleta(conn, "CLDF", "erro", 0, str(e))
         raise
 
 
