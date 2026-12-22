@@ -9,8 +9,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 # tzdata: o DODF usa a data local (America/Sao_Paulo) e o agendador também.
+# git + openssh-client: publicar-dados envia os JSON ao repositório de dados.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends tzdata \
+    && apt-get install -y --no-install-recommends tzdata git openssh-client \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements.txt .
@@ -30,6 +31,9 @@ ADD --chmod=755 \
     https://github.com/aptible/supercronic/releases/download/v0.2.52/supercronic-linux-amd64 \
     /usr/local/bin/supercronic
 COPY --chmod=755 docker/rodar-coletor.sh /usr/local/bin/rodar-coletor
+COPY --chmod=755 docker/publicar-dados.sh /usr/local/bin/publicar-dados
+# Chaves SSH do GitHub (de https://api.github.com/meta), conferidas a cada push.
+COPY --chmod=644 docker/github_known_hosts /etc/ssh/github_known_hosts
 RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin coletor
 USER coletor
 # O crontab vem do stack (horários são configuração do servidor, não do código).

@@ -6,7 +6,6 @@
 <title>Diário Oficial — Ágora BsB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#F5F2EB;--bg2:#EDE9DF;--ink:#1A1714;--ink2:#4A4540;--ink3:#8A8178;--border:#D4CEC4;--card:#FDFAF5;--saude:#C84B2F;--educacao:#1B4F8A;--radius:4px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -121,9 +120,12 @@ body{font-family:'Newsreader',Georgia,serif;background:var(--bg);color:var(--ink
 </div>
 
 <script>
-const SUPABASE_URL = 'https://vlvoyxgwcxmenbsqhsdf.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZsdm95eGd3Y3htZW5ic3Foc2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzMzAwNTIsImV4cCI6MjEwMDkwNjA1Mn0.ciHVtlB7YpbWkUzrJVaFMvUqw9WG2fxO5E7gUOj-qDk';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const DADOS_URL = 'https://raw.githubusercontent.com/socorrolima/agora-bsb-dados/main';
+async function carregarJSON(nome) {
+  const resp = await fetch(`${DADOS_URL}/${nome}`, { cache: 'no-cache' });
+  if (!resp.ok) throw new Error(`${nome}: HTTP ${resp.status}`);
+  return resp.json();
+}
 
 let dados = [];
 let filtrado = [];
@@ -133,11 +135,8 @@ const POR_PAG = 25;
 let debTimer;
 
 async function init() {
-  const { data, error } = await sb
-    .from('publicacoes_dodf')
-    .select('numero,tipo,descricao,secretaria,data_publicacao,link,temas')
-    .order('data_publicacao', { ascending: false })
-    .limit(2000);
+  let data = null, error = null;
+  try { data = await carregarJSON('dodf.json'); } catch (e) { error = e; console.error(e); }
 
   if (error || !data) {
     document.getElementById('lista').innerHTML = '<div class="empty">Erro ao carregar dados.</div>';

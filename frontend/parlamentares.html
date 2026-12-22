@@ -6,7 +6,6 @@
 <title>Parlamentares — Ágora BsB</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg:#F5F2EB;--bg2:#EDE9DF;--ink:#1A1714;--ink2:#4A4540;
@@ -143,9 +142,12 @@ body{font-family:'Newsreader',Georgia,serif;background:var(--bg);color:var(--ink
 </div>
 
 <script>
-const SUPABASE_URL = 'https://vlvoyxgwcxmenbsqhsdf.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZsdm95eGd3Y3htZW5ic3Foc2RmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzMzAwNTIsImV4cCI6MjEwMDkwNjA1Mn0.ciHVtlB7YpbWkUzrJVaFMvUqw9WG2fxO5E7gUOj-qDk';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const DADOS_URL = 'https://raw.githubusercontent.com/socorrolima/agora-bsb-dados/main';
+async function carregarJSON(nome) {
+  const resp = await fetch(`${DADOS_URL}/${nome}`, { cache: 'no-cache' });
+  if (!resp.ok) throw new Error(`${nome}: HTTP ${resp.status}`);
+  return resp.json();
+}
 
 // Dados reais da CLDF 9ª Legislatura 2023-2026
 // Fotos: portal oficial cl.df.gov.br (uso público)
@@ -182,11 +184,8 @@ let parlData = [];
 let temaAtivo = 'todos';
 
 async function init() {
-  const { data, error } = await sb
-    .from('proposicoes')
-    .select('numero,tipo,ementa,autor,temas,status,ano,link')
-    .order('ano', { ascending: false })
-    .limit(2000);
+  let data = null, error = null;
+  try { data = await carregarJSON('proposicoes.json'); } catch (e) { error = e; console.error(e); }
 
   if (error || !data) {
     document.getElementById('grid').innerHTML = '<div class="empty">Erro ao carregar dados.</div>';

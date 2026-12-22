@@ -6,7 +6,6 @@
 <title>Ágora BsB — Monitoramento Legislativo do DF</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   --bg: #F5F2EB;
@@ -655,9 +654,12 @@ body {
 </div>
 
 <script>
-const SUPABASE_URL = 'https://vlvoyxgwcxmenbsqhsdf.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_bUUa_uzy0-TSuPjvsMIAmA_lp5tku1J';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const DADOS_URL = 'https://raw.githubusercontent.com/socorrolima/agora-bsb-dados/main';
+async function carregarJSON(nome) {
+  const resp = await fetch(`${DADOS_URL}/${nome}`, { cache: 'no-cache' });
+  if (!resp.ok) throw new Error(`${nome}: HTTP ${resp.status}`);
+  return resp.json();
+}
 
 const TEMA_LABEL = {
   saude: 'Saúde',
@@ -671,11 +673,8 @@ let allData = [], filtrado = [], temaAtivo = 'todos', pagina = 0, debTimer;
 const POR_PAG = 20;
 
 async function init() {
-  const { data, error } = await sb
-    .from('proposicoes')
-    .select('numero,tipo,ementa,autor,temas,status,ano,link,tema_oficial')
-    .order('ano', { ascending: false })
-    .limit(3000);
+  let data = null, error = null;
+  try { data = await carregarJSON('proposicoes.json'); } catch (e) { error = e; console.error(e); }
 
   if (error) { document.getElementById('feed').innerHTML = '<div class="empty">Erro ao carregar dados.</div>'; return; }
 

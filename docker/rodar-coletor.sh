@@ -1,8 +1,10 @@
 #!/bin/sh
 # Roda um coletor e avisa o Uptime Kuma (monitor push) do resultado.
 #
-# Uso: rodar-coletor <cldf|dodf|transparencia>          coleta
-#      rodar-coletor --folga <cldf|dodf|transparencia>  só avisa o Kuma (fim de semana)
+# Uso: rodar-coletor <cldf|dodf|transparencia|exportar>          coleta (ou exporta)
+#      rodar-coletor --folga <cldf|dodf|transparencia|exportar>  só avisa o Kuma (fim de semana)
+#
+# "exportar" gera os JSON do site e publica no repositório de dados (publicar-dados).
 #
 # O --folga mantém o monitor push com prazo de ~1 dia mesmo sem coleta no fim de
 # semana; sem ele, uma falha na segunda só seria notada depois de 3 dias.
@@ -18,11 +20,12 @@ if [ "${1:-}" = "--folga" ]; then
 fi
 nome=${1:-}
 case $nome in
-  cldf) script=coletor_cldf_v2.py ;;
-  dodf) script=sinj_dodf.py ;;
-  transparencia) script=coletor_transparencia.py ;;
+  cldf) comando="python /app/scrapers/coletor_cldf_v2.py" ;;
+  dodf) comando="python /app/scrapers/sinj_dodf.py" ;;
+  transparencia) comando="python /app/scrapers/coletor_transparencia.py" ;;
+  exportar) comando=publicar-dados ;;
   *)
-    echo "uso: rodar-coletor [--folga] <cldf|dodf|transparencia>" >&2
+    echo "uso: rodar-coletor [--folga] <cldf|dodf|transparencia|exportar>" >&2
     exit 2
     ;;
 esac
@@ -32,7 +35,8 @@ if [ "$folga" = true ]; then
   mensagem="fim de semana, sem coleta"
 else
   inicio=$(date +%s)
-  python "/app/scrapers/$script"
+  # shellcheck disable=SC2086  # comando de 1 ou 2 palavras fixas, definido acima
+  $comando
   rc=$?
   duracao=$(($(date +%s) - inicio))
   if [ "$rc" -eq 0 ]; then
