@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Necessidade × atuação por RA — Ágora BsB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--radius:4px;--ponto-lacuna:#00502F;--ponto-outro:#7D8981;--lacuna-bg:#FFF7DB}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Newsreader',Georgia,serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.masthead{padding:0 2rem;background:var(--bg);position:sticky;top:0;z-index:100}
+.masthead-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;padding:1rem 0;flex-wrap:wrap}
+.logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem}
+.logo-sub{font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--ink3);letter-spacing:0.05em;text-transform:uppercase}
+.nav-link{font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--ink3);text-decoration:none;padding:4px 10px;border:1px solid var(--border);border-radius:99px}
+
+.wrap{max-width:1200px;margin:0 auto;padding:2rem}
+.page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;letter-spacing:-1px;margin-bottom:4px}
+.page-sub{font-size:1rem;color:var(--ink2);max-width:72ch;margin-bottom:1.25rem}
+
+.filtros{display:flex;gap:12px;margin-bottom:1rem;flex-wrap:wrap;align-items:flex-end}
+.filtros label{display:flex;flex-direction:column;gap:3px;font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--ink3);text-transform:uppercase;letter-spacing:0.05em}
+.filtros select{font-family:'DM Mono',monospace;font-size:0.75rem;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--ink);min-width:220px}
+
+.destaque-txt{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--verde);border-radius:var(--radius);padding:.8rem 1rem;margin-bottom:1.25rem;max-width:1000px;font-size:1rem}
+.destaque-txt strong{font-weight:600}
+
+.cartao{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;max-width:1000px;margin-bottom:1.5rem}
+.cartao h2{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:.2rem}
+.cartao .sub{font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--ink3);margin-bottom:.6rem}
+.legenda{display:flex;gap:16px;flex-wrap:wrap;font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--ink2);margin-bottom:.4rem}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.legenda .q{width:14px;height:10px;border-radius:2px;background:var(--lacuna-bg);border:1px solid #EAD9A0}
+
+.grafico{position:relative}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico text{font-family:'DM Mono',monospace;font-size:11px;fill:var(--ink3)}
+.grafico .rot{font-family:'Syne',sans-serif;font-weight:600;font-size:11px;fill:var(--ink)}
+.grafico .eixo-t{fill:var(--ink2);font-size:11px}
+.grafico .ref-t{fill:var(--ink2);font-size:10.5px}
+.grafico .ponto{stroke:var(--card);stroke-width:2}
+.grafico .ponto.ativo{stroke:var(--amarelo);stroke-width:3}
+.dica{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-family:'DM Mono',monospace;font-size:.68rem;line-height:1.45;padding:6px 9px;border-radius:4px;max-width:250px;opacity:0;transition:opacity .08s;z-index:5}
+.dica strong{font-family:'Syne',sans-serif;font-size:.78rem}
+
+.tabela-rolagem{overflow-x:auto}
+table.ras{width:100%;border-collapse:collapse;font-size:.88rem}
+table.ras th{font-family:'DM Mono',monospace;font-weight:400;font-size:.6rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;text-align:right;padding:5px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.ras td{padding:5px 8px;border-bottom:1px solid var(--bg2);text-align:right;font-family:'DM Mono',monospace;font-size:.75rem}
+table.ras th:first-child,table.ras td:first-child,table.ras th:last-child,table.ras td:last-child{text-align:left}
+table.ras td:first-child{font-family:'Newsreader',Georgia,serif;font-size:.9rem}
+table.ras td a{color:var(--verde-escuro);text-underline-offset:2px}
+table.ras tr.lacuna td{background:var(--lacuna-bg)}
+.sit{font-family:'DM Mono',monospace;font-size:.65rem;white-space:nowrap}
+.sit i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.aviso{color:var(--ink3);font-size:.6rem}
+
+.metodo{margin-top:.5rem;background:var(--bg2);border-radius:var(--radius);padding:1rem 1.25rem;font-size:.92rem;color:var(--ink2);max-width:80ch}
+.metodo summary{font-family:'Syne',sans-serif;font-weight:600;cursor:pointer;color:var(--ink)}
+.metodo ul{margin:.5rem 0 0 1.1rem}
+.metodo li{margin-bottom:.3rem}
+.metodo a{color:var(--verde-escuro)}
+
+@media(max-width:900px){.wrap{padding:1rem}.masthead{padding:0 1rem}.filtros select{min-width:0;width:100%}.filtros label{flex:1 1 200px}}
+@media(max-width:600px){table.ras .opc{display:none}}
+</style>
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div><div class="logo-name">Ágora BsB</div><div class="logo-sub">Monitoramento Legislativo · DF</div></div>
+    <a class="nav-link" href="index.html">← Painel</a>
+    <a class="nav-link" href="parlamentares.html">Parlamentares</a>
+    <a class="nav-link" href="dodf.html">Diário Oficial</a>
+    <a class="nav-link" href="mapa.html">Mapa</a>
+    <a class="nav-link active" href="necessidade.html" aria-current="page">Necessidade</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 class="page-title">Necessidade × atuação</h1>
+  <p class="page-sub">Para cada região administrativa, compara um indicador da PDAD 2024 (quanto a população depende do serviço público ou vive sem ele) com quantas proposições da CLDF daquele tema citam a RA, por habitante. Mostra onde a atenção dos parlamentares e a situação dos moradores andam juntas, e onde não.</p>
+
+  <div class="filtros">
+    <label>Tema<select id="f-tema"></select></label>
+    <label>Indicador<select id="f-ind"></select></label>
+    <label>Deputado(a)<select id="f-autor"><option value="">Todos</option></select></label>
+  </div>
+
+  <p class="destaque-txt" id="resumo" aria-live="polite">Carregando dados…</p>
+
+  <section class="cartao" aria-labelledby="t-graf">
+    <h2 id="t-graf">Cada ponto é uma RA</h2>
+    <p class="sub" id="sub-graf"></p>
+    <div class="legenda" id="legenda"></div>
+    <div class="grafico" id="grafico"><div class="dica" id="dica" role="status"></div></div>
+  </section>
+
+  <section class="cartao" aria-labelledby="t-tab">
+    <h2 id="t-tab">Todas as RAs</h2>
+    <p class="sub">Em destaque, as RAs com indicador acima do DF e atuação abaixo da média. Clique no nome para ver as proposições no mapa.</p>
+    <div class="tabela-rolagem"><table class="ras" id="tabela"></table></div>
+  </section>
+
+  <details class="metodo">
+    <summary>Como é feito e o que não mostra</summary>
+    <ul>
+      <li><strong>Necessidade</strong>: indicador dos microdados da <a href="https://pdad.ipe.df.gov.br/" target="_blank" rel="noopener noreferrer">PDAD-A 2024 (IPEDF)</a>, com peso amostral; "não sabe" e "não se aplica" ficam fora. A linha vertical é o valor do DF inteiro.</li>
+      <li><strong>Atuação</strong>: proposições do tema cuja ementa cita a RA, divididas pela população da RA (por 10 mil habitantes). A linha horizontal é a média: todas as citações do tema somadas, divididas pela população somada das 35 RAs. Uma proposição que cita duas RAs conta nas duas; as que não citam nenhuma ficam de fora (a maioria das leis, que valem para o DF todo).</li>
+      <li>O tema é a classificação da própria CLDF; há casos discutíveis (por exemplo, moções de homenagem classificadas como "Saúde").</li>
+      <li>"Atuação abaixo da média" não quer dizer descaso: a maioria das proposições com local são Indicações, pedidos ao governo que não o obrigam, e um único pedido pode tratar de uma obra grande. Também não mede se o pedido foi atendido.</li>
+      <li>Os indicadores dizem quanto da população depende do serviço público, não a qualidade dele. "Sem policiamento regular" é a percepção dos moradores, não um índice de crimes. "Sem rede de esgoto" inclui quem usa fossa: em condomínios de renda alta (Park Way, Jardim Botânico) isso não quer dizer falta de saneamento.</li>
+      <li>O eixo vertical do gráfico está em raiz quadrada, para que as RAs com poucas proposições não fiquem todas espremidas embaixo quando uma RA concentra muitas. A tabela traz os números exatos.</li>
+      <li>RAs com amostra da PDAD abaixo de 300 domicílios (hoje, o SIA) têm mais margem de erro e são marcadas com *. A PDAD é de 2024; as proposições, de 2025 em diante.</li>
+    </ul>
+  </details>
+</main>
+
+<script src="ras.js"></script>
+<script>
+const DADOS_URL = 'https://raw.githubusercontent.com/socorrolima/agora-bsb-dados/main';
+const TEMAS = { saude: 'Saúde', educacao: 'Educação', assistencia_social: 'Assistência social', habitacao: 'Habitação', seguranca: 'Segurança' };
+const AMOSTRA_MIN = 300;
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+const autoresDe = p => (p.autor || '').split(',').map(a => a.trim()).filter(a => a.length > 2);
+const num = (v, d = 1) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const $ = id => document.getElementById(id);
+
+let pdad = null, props = [];
+
+function calcular() {
+  const tema = $('f-tema').value, ind = $('f-ind').value, autor = $('f-autor').value;
+  const lista = props.filter(p => (p.temas || []).includes(tema) && (!autor || p.autores.includes(autor)));
+  const cont = Object.fromEntries(RAS.map(([n]) => [n, 0]));
+  lista.forEach(p => p.ras.forEach(r => cont[r]++));
+  const popTotal = RAS.reduce((s, [n]) => s + pdad.ras[n].populacao, 0);
+  const citacoes = Object.values(cont).reduce((a, b) => a + b, 0);
+  const media = 1e4 * citacoes / popTotal;
+  const refX = pdad.df[ind];
+  const linhas = RAS.map(([nome]) => {
+    const r = pdad.ras[nome];
+    const x = r[ind], y = 1e4 * cont[nome] / r.populacao;
+    return { nome, x, y, n: cont[nome], pop: r.populacao, pequena: r.amostra_domicilios < AMOSTRA_MIN,
+             lacuna: x != null && x > refX && y < media };
+  });
+  return { tema, ind, autor, lista, linhas, media, refX, citacoes };
+}
+
+function render() {
+  const c = calcular(), info = pdad.indicadores[c.ind];
+  const lac = c.linhas.filter(l => l.lacuna).sort((a, b) => b.x - a.x);
+  const semNada = lac.filter(l => l.n === 0);
+  const quem = c.autor ? ` de ${esc(c.autor)}` : '';
+  $('resumo').innerHTML = c.citacoes === 0
+    ? `Nenhuma proposição de ${esc(TEMAS[c.tema])}${quem} cita uma RA.`
+    : `<strong>${lac.length} das 35 RAs</strong> têm "${esc(info.rotulo.toLowerCase())}" acima do DF (${num(c.refX)}%) e recebem menos proposições de ${esc(TEMAS[c.tema].toLowerCase())}${quem} por habitante que a média (${num(c.media)} por 10 mil)` +
+      (semNada.length ? `; <strong>${semNada.length}</strong> ${semNada.length === 1 ? 'delas não aparece' : 'delas não aparecem'} em nenhuma` : '') +
+      (lac.length ? `. As de indicador mais alto: ${lac.slice(0, 3).map(l => `${esc(l.nome)} (${num(l.x)}%)`).join(', ')}.` : '.');
+
+  $('sub-graf').textContent = `${info.definicao} × proposições de ${TEMAS[c.tema].toLowerCase()} por 10 mil habitantes`;
+  $('legenda').innerHTML = `<span><i style="background:var(--ponto-lacuna)"></i>indicador acima do DF e atuação abaixo da média</span>
+    <span><i style="background:var(--ponto-outro)"></i>demais RAs</span><span><i class="q"></i>área do destaque</span>`;
+  desenhar(c, info);
+  tabela(c, info);
+  const q = new URLSearchParams({ tema: c.tema, ind: c.ind });
+  if (c.autor) q.set('autor', c.autor);
+  history.replaceState(null, '', `?${q}`);
+}
+
+// Dispersão em SVG desenhada na largura real (o texto não encolhe no celular).
+// x linear; y em raiz quadrada a partir de 0, para separar os valores baixos
+// quando uma RA concentra muitas proposições.
+function desenhar(c, info) {
+  const g = $('grafico'), W = Math.max(300, Math.round(g.clientWidth)), estreito = W < 600;
+  const H = Math.round(Math.min(480, Math.max(320, W * 0.55)));
+  const m = { t: 18, r: estreito ? 12 : 24, b: 46, l: estreito ? 40 : 52 };
+  const xs = c.linhas.map(l => l.x).filter(v => v != null);
+  const x0 = Math.max(0, Math.floor((Math.min(...xs, c.refX) - 5) / 10) * 10);
+  const x1 = Math.min(100, Math.ceil((Math.max(...xs, c.refX) + 3) / 10) * 10);
+  const yMax = Math.max(...c.linhas.map(l => l.y), c.media) || 1;
+  const CAND = [0, 0.1, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 10, 15, 20, 30, 50, 75, 100];
+  const y1 = CAND.find(v => v >= yMax * 1.05) || yMax * 1.05;
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => H - m.b - Math.sqrt(Math.max(0, v) / y1) * (H - m.t - m.b);
+  const passoX = estreito ? 20 : 10;
+  const ticksX = []; for (let v = x0; v <= x1 + 1e-9; v += passoX) ticksX.push(v);
+  const ticksY = [];  // marcas com pelo menos 24px entre si
+  CAND.filter(v => v <= y1).forEach(v => { if (!ticksY.length || Y(ticksY[ticksY.length - 1]) - Y(v) >= 24) ticksY.push(v); });
+  const grade = ticksX.map(v => `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--bg2)"/><text x="${X(v)}" y="${H - m.b + 16}" text-anchor="middle">${v}%</text>`).join('') +
+    ticksY.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--bg2)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${num(v, v > 0 && v < 1 ? (v === 0.25 ? 2 : 1) : 0)}</text>`).join('');
+  const quad = `<rect x="${X(c.refX)}" y="${Y(c.media)}" width="${W - m.r - X(c.refX)}" height="${H - m.b - Y(c.media)}" fill="var(--lacuna-bg)"/>`;
+  const refs = `<line x1="${X(c.refX)}" x2="${X(c.refX)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text class="ref-t" x="${X(c.refX) + 5}" y="${m.t + 10}">DF: ${num(c.refX)}%</text>
+    <line x1="${m.l}" x2="${W - m.r}" y1="${Y(c.media)}" y2="${Y(c.media)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text class="ref-t" x="${m.l + 5}" y="${Y(c.media) - 5}">média: ${num(c.media)}${estreito ? '' : ' por 10 mil hab.'}</text>`;
+  const eixos = `<text class="eixo-t" x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${esc(info.rotulo)} (%) →</text>
+    <text class="eixo-t" transform="translate(11 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${estreito ? 'por 10 mil hab. (raiz) →' : 'proposições por 10 mil hab. (escala em raiz quadrada) →'}</text>`;
+  const pts = c.linhas.filter(l => l.x != null);
+  const ordem = [...pts].sort((a, b) => a.lacuna - b.lacuna);  // destacados por cima
+  const pontos = ordem.map(l => `<circle class="ponto" data-ra="${esc(l.nome)}" cx="${X(l.x)}" cy="${Y(l.y)}" r="6"
+      fill="${l.lacuna ? 'var(--ponto-lacuna)' : 'var(--ponto-outro)'}"/>`).join('');
+  // Rótulos só nos destacados de indicador mais alto e no ponto mais alto; um
+  // rótulo que colidiria com outro ou com um ponto fica de fora (está na dica e na tabela).
+  const rotular = pts.filter(l => l.lacuna).sort((a, b) => b.x - a.x).slice(0, estreito ? 2 : 4);
+  const topo = pts.reduce((a, b) => b.y > a.y ? b : a, pts[0]);
+  if (topo && topo.y > 0 && !rotular.includes(topo)) rotular.push(topo);
+  const caixas = pts.map(l => ({ x0: X(l.x) - 7, x1: X(l.x) + 7, y0: Y(l.y) - 7, y1: Y(l.y) + 7 }));
+  const bate = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  const rotulos = rotular.map(l => {
+    const nome = l.nome + (l.pequena ? '*' : ''), larg = nome.length * 6.6 + 4, cx = X(l.x), cy = Y(l.y);
+    const opcoes = [[cx + 9, cy - 16], [cx - 9 - larg, cy - 16], [cx + 9, cy + 4], [cx - 9 - larg, cy + 4], [cx - larg / 2, cy - 24]];
+    for (const [ox, oy] of opcoes) {
+      const cx2 = { x0: ox, x1: ox + larg, y0: oy, y1: oy + 13 };
+      if (cx2.x0 < m.l || cx2.x1 > W - m.r || cx2.y0 < m.t || cx2.y1 > H - m.b) continue;
+      if (caixas.some(b => bate(cx2, b))) continue;
+      caixas.push(cx2);
+      return `<text class="rot" x="${ox + 2}" y="${oy + 10}">${esc(nome)}</text>`;
+    }
+    return '';
+  }).join('');
+  g.querySelector('svg')?.remove();
+  g.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dispersão: ${esc(info.rotulo)} (eixo horizontal) contra proposições de ${esc(TEMAS[c.tema])} por 10 mil habitantes (eixo vertical), uma RA por ponto. Os mesmos dados estão na tabela abaixo.">
+    ${quad}${grade}${refs}${eixos}${pontos}${rotulos}<rect id="alvo" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`);
+  ligarDica(g, pts.map(l => ({ ...l, cx: X(l.x), cy: Y(l.y) })), W);
+}
+
+// Dica do ponto mais próximo do ponteiro (alcance de ~24px, não só o círculo)
+function ligarDica(g, pts, W) {
+  const svg = g.querySelector('svg'), dica = $('dica'), c = calcular(), info = pdad.indicadores[c.ind];
+  const esconder = () => { dica.style.opacity = 0; svg.querySelectorAll('.ponto.ativo').forEach(e => e.classList.remove('ativo')); };
+  svg.addEventListener('pointermove', ev => {
+    const caixa = svg.getBoundingClientRect(), k = W / caixa.width;
+    const mx = (ev.clientX - caixa.left) * k, my = (ev.clientY - caixa.top) * k;
+    let melhor = null, dmin = 24 * k;
+    pts.forEach(p => { const d = Math.hypot(p.cx - mx, p.cy - my); if (d < dmin) { dmin = d; melhor = p; } });
+    esconder();
+    if (!melhor) return;
+    svg.querySelector(`.ponto[data-ra="${CSS.escape(melhor.nome)}"]`)?.classList.add('ativo');
+    dica.innerHTML = `<strong>${esc(melhor.nome)}</strong><br>${esc(info.rotulo)}: ${num(melhor.x)}% (DF ${num(c.refX)}%)<br>` +
+      `${melhor.n} proposição(ões) · ${num(melhor.y)} por 10 mil hab.<br>${melhor.pop.toLocaleString('pt-BR')} habitantes` +
+      (melhor.pequena ? '<br>* amostra pequena na PDAD' : '');
+    const px = melhor.cx / k, py = melhor.cy / k;
+    dica.style.left = Math.max(0, Math.min(px + 12, caixa.width - 255)) + 'px';
+    dica.style.top = Math.max(py - 70, 0) + 'px';
+    dica.style.opacity = 1;
+  });
+  svg.addEventListener('pointerleave', esconder);
+  svg.addEventListener('click', () => {
+    const ativo = svg.querySelector('.ponto.ativo');
+    if (ativo) location.href = linkMapa(ativo.dataset.ra);
+  });
+}
+
+const linkMapa = ra => `mapa.html?${new URLSearchParams({ tema: $('f-tema').value, medida: 'hab', ra, ...($('f-autor').value ? { autor: $('f-autor').value } : {}) })}`;
+
+function tabela(c, info) {
+  const linhas = [...c.linhas].sort((a, b) => (b.lacuna - a.lacuna) || ((b.x ?? -1) - (a.x ?? -1)));
+  $('tabela').innerHTML = `<thead><tr><th>RA</th><th>${esc(info.rotulo)}</th><th>Proposições</th><th>Por 10 mil hab.</th><th class="opc">Habitantes</th><th>Situação</th></tr></thead><tbody>` +
+    linhas.map(l => `<tr class="${l.lacuna ? 'lacuna' : ''}"><td><a href="${esc(linkMapa(l.nome))}">${esc(l.nome)}</a>${l.pequena ? ' <span class="aviso" title="Amostra da PDAD abaixo de 300 domicílios">*</span>' : ''}</td>
+      <td>${l.x == null ? '–' : num(l.x) + '%'}</td><td>${l.n}</td><td>${num(l.y)}</td><td class="opc">${l.pop.toLocaleString('pt-BR')}</td>
+      <td class="sit">${l.lacuna ? '<i style="background:var(--ponto-lacuna)"></i>acima do DF, atuação abaixo da média'
+        : `<i style="background:var(--ponto-outro)"></i>${l.x > c.refX ? 'acima do DF' : 'abaixo do DF'}, atuação ${l.y >= c.media ? 'acima' : 'abaixo'} da média`}</td></tr>`).join('') +
+    `</tbody><tfoot><tr><td>DF / média das RAs</td><td>${num(c.refX)}%</td><td>${c.citacoes}</td><td>${num(c.media)}</td><td class="opc"></td><td></td></tr></tfoot>`;
+}
+
+function preencher() {
+  const q = new URLSearchParams(location.search);
+  const indPorTema = {};
+  Object.entries(pdad.indicadores).forEach(([k, v]) => (indPorTema[v.tema] ||= []).push(k));
+  $('f-tema').innerHTML = Object.keys(TEMAS).filter(t => indPorTema[t]).map(t => `<option value="${t}">${TEMAS[t]}</option>`).join('');
+  if (indPorTema[q.get('tema')]) $('f-tema').value = q.get('tema');
+  const opcInd = () => {
+    $('f-ind').innerHTML = indPorTema[$('f-tema').value].map(k => `<option value="${k}">${esc(pdad.indicadores[k].rotulo)}</option>`).join('');
+  };
+  opcInd();
+  if (indPorTema[$('f-tema').value].includes(q.get('ind'))) $('f-ind').value = q.get('ind');
+  const cAutor = {};
+  props.forEach(p => p.autores.forEach(a => { cAutor[a] = (cAutor[a] || 0) + 1; }));
+  $('f-autor').insertAdjacentHTML('beforeend', Object.keys(cAutor).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join(''));
+  if (q.get('autor') && cAutor[q.get('autor')]) $('f-autor').value = q.get('autor');
+  $('f-tema').addEventListener('change', () => { opcInd(); render(); });
+  $('f-ind').addEventListener('change', render);
+  $('f-autor').addEventListener('change', render);
+}
+
+let tRedim;
+window.addEventListener('resize', () => { clearTimeout(tRedim); tRedim = setTimeout(() => { if (pdad) render(); }, 150); });
+
+async function init() {
+  try {
+    const [rp, rd] = await Promise.all([fetch(`${DADOS_URL}/proposicoes.json`, { cache: 'no-cache' }), fetch('dados/ras_indicadores.json')]);
+    if (!rp.ok || !rd.ok) throw new Error(`HTTP ${rp.status}/${rd.status}`);
+    const [dados, d] = await Promise.all([rp.json(), rd.json()]);
+    if (!RAS.every(([n]) => d.ras?.[n]?.populacao > 0)) throw new Error('indicadores da PDAD incompletos');
+    pdad = d;
+    props = dados.map(p => ({ ...p, autores: autoresDe(p), ras: rasDaEmenta(p.ementa) }));
+    preencher();
+    render();
+  } catch (e) {
+    console.error(e);
+    $('resumo').textContent = 'Erro ao carregar os dados. Tente recarregar a página.';
+  }
+}
+init();
+</script>
+</body>
+</html>
