@@ -1,0 +1,87 @@
+/* Tema do Ágora BsB: cores inspiradas na bandeira do Distrito Federal (branco,
+   verde e amarelo). Carregado DEPOIS do <style> de cada página, então estas
+   variáveis e regras valem para todas. Projeto independente: não usa logo nem
+   brasão do GDF ou da CLDF.
+   Contraste conferido (WCAG AA, 4,5:1) para todo texto sobre o fundo em que aparece. */
+
+:root {
+  /* bandeira */
+  --verde: #00693E;
+  --verde-escuro: #00502F;
+  --amarelo: #F4C430;
+
+  /* base */
+  --bg: #F6F8F4;
+  --bg2: #EAEFE8;
+  --card: #FFFFFF;
+  --border: #D3DCD3;
+  --ink: #15211A;
+  --ink2: #3E4A43;
+  --ink3: #5F6B64;
+
+  /* destaques usados pelas páginas */
+  --accent: var(--verde);
+  --accent2: var(--verde-escuro);
+  --green: var(--verde);
+
+  /* temas: cores próprias, distintas do verde da marca */
+  --saude: #B03A22;
+  --educacao: #1B4F8A;
+  --assistencia_social: #0A6968;
+  --habitacao: #6A4C96;
+  --seguranca: #85550F;
+
+  /* escala do mapa (pouco → muito) */
+  --escala-0: #EEF1EC;
+  --escala-1: #D8ECDF;
+  --escala-2: #A9D4B8;
+  --escala-3: #6DB48B;
+  --escala-4: #24784C;
+  --escala-5: #00502F;
+}
+
+/* faixa da bandeira no alto do cabeçalho: verde com fio amarelo */
+.masthead {
+  border-top: 5px solid var(--verde);
+  box-shadow: inset 0 2px 0 var(--amarelo);
+  border-bottom: 1px solid var(--border);
+}
+.logo-name { color: var(--verde); }
+
+/* estados ativos e hover em verde, em vez de preto */
+.pill:hover, .pill.active,
+.nav-link:hover, .nav-link.active {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: #FFFFFF;
+}
+
+/* etiquetas de tema: fundos claros que combinam com as cores acima */
+.tag.saude { background: #FDE8E3; }
+.tag.educacao { background: #E3EBF7; }
+.tag.assistencia_social { background: #DDF1F0; }
+.tag.habitacao { background: #EDE8F5; }
+.tag.seguranca { background: #F5EDE3; }
+
+/* navegação entre páginas (usada no painel e no mapa) */
+.site-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.site-nav a {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--ink2);
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+}
+.site-nav a:hover, .site-nav a[aria-current="page"] {
+  background: var(--verde);
+  border-color: var(--verde);
+  color: #FFFFFF;
+}
+
+/* foco visível para quem navega pelo teclado */
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 3px solid var(--amarelo);
+  outline-offset: 2px;
+}

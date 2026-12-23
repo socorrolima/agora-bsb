@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa de atuação por RA — Ágora BsB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--radius:4px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Newsreader',Georgia,serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.masthead{padding:0 2rem;background:var(--bg);position:sticky;top:0;z-index:100}
+.masthead-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:1.5rem;padding:1rem 0;flex-wrap:wrap}
+.logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem}
+.logo-sub{font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--ink3);letter-spacing:0.05em;text-transform:uppercase}
+.nav-link{font-family:'DM Mono',monospace;font-size:0.7rem;color:var(--ink3);text-decoration:none;padding:4px 10px;border:1px solid var(--border);border-radius:99px}
+
+.wrap{max-width:1200px;margin:0 auto;padding:2rem}
+.page-title{font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;letter-spacing:-1px;margin-bottom:4px}
+.page-sub{font-size:1rem;color:var(--ink2);max-width:70ch;margin-bottom:1.25rem}
+
+.filtros{display:flex;gap:12px;margin-bottom:1rem;flex-wrap:wrap;align-items:flex-end}
+.filtros label{display:flex;flex-direction:column;gap:3px;font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--ink3);text-transform:uppercase;letter-spacing:0.05em}
+.filtros select{font-family:'DM Mono',monospace;font-size:0.75rem;padding:6px 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--ink);min-width:220px}
+.limpar{font-family:'DM Mono',monospace;font-size:0.7rem;padding:6px 12px;border:1px solid var(--border);border-radius:99px;background:transparent;color:var(--ink2);cursor:pointer}
+.limpar:hover{background:var(--verde);border-color:var(--verde);color:#fff}
+.resumo{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--ink2);margin-bottom:1rem}
+.resumo strong{color:var(--ink)}
+
+.layout{display:flex;flex-direction:column;gap:1.5rem}
+.mapa-rolagem{overflow-x:auto;padding-bottom:4px}
+.dica-rolagem{display:none;font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--ink3);margin-bottom:4px}
+
+.mapa{display:grid;grid-template-columns:repeat(9,minmax(76px,1fr));grid-template-rows:repeat(5,auto);gap:6px;max-width:1000px}
+.ra{aspect-ratio:1/1;border:1px solid transparent;border-radius:6px;background:var(--escala-0);color:var(--ink);cursor:pointer;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:5px 6px;text-align:left;font:inherit;min-width:0;transition:transform .1s, box-shadow .1s}
+.ra:hover{transform:translateY(-2px);box-shadow:0 3px 8px rgba(21,33,26,.18)}
+.ra[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--amarelo)}
+.ra-nome{font-family:'Syne',sans-serif;font-weight:700;font-size:clamp(.62rem,1vw,.82rem);line-height:1.15;overflow-wrap:normal;word-break:normal}
+.ra-n{font-family:'DM Mono',monospace;font-weight:500;font-size:clamp(.8rem,1.6vw,1.2rem);line-height:1}
+.ra.e0{background:var(--escala-0);color:var(--ink3)}
+.ra.e1{background:var(--escala-1)}
+.ra.e2{background:var(--escala-2)}
+.ra.e3{background:var(--escala-3)}
+.ra.e4{background:var(--escala-4);color:#fff}
+.ra.e5{background:var(--escala-5);color:#fff}
+
+.legenda{display:flex;align-items:center;gap:6px;margin-top:.75rem;font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--ink3);flex-wrap:wrap}
+.legenda span.sw{width:22px;height:12px;border-radius:2px;display:inline-block}
+.nota-pos{font-family:'DM Mono',monospace;font-size:0.6rem;color:var(--ink3);margin-top:4px}
+
+.painel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;scroll-margin-top:90px;max-width:1000px}
+.painel ol.rank.colunas{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));column-gap:2rem}
+.voltar{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--verde-escuro)}
+.painel h2{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:.25rem}
+.painel .sub{font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--ink3);margin-bottom:.75rem}
+.painel h3{font-family:'Syne',sans-serif;font-weight:600;font-size:0.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin:1rem 0 .5rem}
+.rank{list-style:none;display:flex;flex-direction:column;gap:4px}
+.rank li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:.9rem}
+.rank button{background:none;border:none;font:inherit;color:var(--verde-escuro);cursor:pointer;text-align:left;padding:0;text-decoration:underline;text-underline-offset:2px}
+.rank .barra{grid-column:1/-1;height:4px;background:var(--bg2);border-radius:2px;overflow:hidden}
+.rank .barra i{display:block;height:100%;background:var(--verde)}
+.rank .n{font-family:'DM Mono',monospace;font-size:.75rem;color:var(--ink2)}
+.props{list-style:none;display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto;padding-right:4px}
+.props li{border-left:3px solid var(--verde);padding:2px 0 2px 10px}
+.props .meta{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--ink3)}
+.props .ementa{font-size:.88rem;line-height:1.4}
+.props a{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--verde-escuro)}
+.vazio{font-family:'DM Mono',monospace;font-size:.75rem;color:var(--ink3)}
+
+.metodo{margin-top:2rem;background:var(--bg2);border-radius:var(--radius);padding:1rem 1.25rem;font-size:.92rem;color:var(--ink2);max-width:80ch}
+.metodo summary{font-family:'Syne',sans-serif;font-weight:600;cursor:pointer;color:var(--ink)}
+.metodo ul{margin:.5rem 0 0 1.1rem}
+.metodo li{margin-bottom:.3rem}
+
+@media(max-width:900px){.wrap{padding:1rem}.masthead{padding:0 1rem}.filtros select{min-width:0;width:100%}.filtros label{flex:1 1 200px}}
+@media(max-width:720px){.dica-rolagem{display:block}.mapa{gap:4px}.ra{padding:4px;border-radius:4px}}
+</style>
+<link rel="stylesheet" href="tema.css">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div><div class="logo-name">Ágora BsB</div><div class="logo-sub">Monitoramento Legislativo · DF</div></div>
+    <a class="nav-link" href="index.html">← Painel</a>
+    <a class="nav-link" href="parlamentares.html">Parlamentares</a>
+    <a class="nav-link" href="dodf.html">Diário Oficial</a>
+    <a class="nav-link active" href="mapa.html" aria-current="page">Mapa</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 class="page-title">Atuação por região administrativa</h1>
+  <p class="page-sub">Quantas proposições da CLDF citam cada RA do DF. Filtre por deputado(a) ou tipo e clique numa região para ver o que foi proposto para ela. Mostra <strong>onde</strong> cada parlamentar atua, não se a proposta foi atendida.</p>
+
+  <div class="filtros">
+    <label>Deputado(a)<select id="f-autor"><option value="">Todos</option></select></label>
+    <label>Tipo<select id="f-tipo"><option value="">Todos</option></select></label>
+    <button class="limpar" id="limpar" type="button">Limpar filtros</button>
+  </div>
+  <p class="resumo" id="resumo" aria-live="polite">Carregando dados…</p>
+
+  <div class="layout">
+    <section aria-labelledby="t-mapa">
+      <h2 id="t-mapa" class="sr-only" style="position:absolute;left:-9999px">Mapa das RAs</h2>
+      <p class="dica-rolagem">Arraste o mapa para o lado para ver todas as RAs →</p>
+      <div class="mapa-rolagem" id="topo-mapa"><div class="mapa" id="mapa" role="group" aria-label="Regiões administrativas do DF"></div></div>
+      <div class="legenda" id="legenda"></div>
+      <p class="nota-pos">Cada quadrado é uma RA, em posição aproximada (norte em cima, oeste à esquerda). O tamanho não representa a área.</p>
+    </section>
+    <aside class="painel" id="painel" aria-live="polite"></aside>
+  </div>
+
+  <details class="metodo">
+    <summary>Como o mapa é feito e o que ele não mostra</summary>
+    <ul>
+      <li>Não existe um campo de local nas proposições. A RA é identificada pelo nome dela no texto da ementa (por exemplo, "promova a conclusão das calçadas na QN 23, Riacho Fundo II").</li>
+      <li>Uma proposição que cita duas RAs conta nas duas. As que não citam nenhuma RA ficam de fora do mapa (aparecem no total do resumo).</li>
+      <li>"Brasília" sozinho não conta, porque costuma ser genérico; contam Plano Piloto, Asa Sul, Asa Norte, Vila Planalto e Setor Noroeste. "Lago Paranoá" é o lago, não a RA Paranoá.</li>
+      <li>A maioria das proposições com local são <strong>Indicações</strong>: pedidos do parlamentar ao governo (uma obra, um serviço). Elas não obrigam o governo, e os dados não dizem se o pedido foi atendido.</li>
+      <li>O mapa mede <strong>atuação</strong> (o que foi proposto para cada lugar), não efetividade nem qualidade. Uma etapa futura pode cruzar com as leis publicadas no Diário Oficial.</li>
+      <li>São 35 RAs. Fonte das proposições: API pública do PLE da CLDF, coletada diariamente.</li>
+    </ul>
+  </details>
+</main>
+
+<script src="ras.js"></script>
+<script>
+const DADOS_URL = 'https://raw.githubusercontent.com/socorrolima/agora-bsb-dados/main';
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function urlSegura(u) {
+  try { const x = new URL(u); return (x.protocol === 'https:' || x.protocol === 'http:') ? esc(x.href) : ''; }
+  catch { return ''; }
+}
+const autoresDe = p => (p.autor || '').split(',').map(a => a.trim()).filter(a => a.length > 2);
+const fmt = n => n.toLocaleString('pt-BR');
+
+let props = [];          // proposições com a lista de RAs já calculada
+let raSel = '';          // RA selecionada no mapa ('' = nenhuma)
+
+function filtradas() {
+  const autor = document.getElementById('f-autor').value;
+  const tipo = document.getElementById('f-tipo').value;
+  return props.filter(p => (!autor || p.autores.includes(autor)) && (!tipo || p.tipo === tipo));
+}
+
+function contarPorRA(lista) {
+  const c = Object.fromEntries(RAS.map(([n]) => [n, 0]));
+  lista.forEach(p => p.ras.forEach(r => c[r]++));
+  return c;
+}
+
+// Faixas em raiz quadrada: separam melhor os valores do meio quando uma RA
+// concentra muito mais que as outras. Faixa k vai até max·(k/5)².
+const limites = max => [1, 2, 3, 4, 5].map(k => Math.max(k, Math.floor(max * (k / 5) ** 2)));
+const classe = (n, lim) => n === 0 ? 0 : 1 + lim.findIndex(l => n <= l);
+
+function render() {
+  const lista = filtradas();
+  const cont = contarPorRA(lista);
+  const max = Math.max(1, ...Object.values(cont));
+  const lim = limites(max); lim[4] = Math.max(lim[4], max);
+  const comRA = lista.filter(p => p.ras.length).length;
+
+  document.getElementById('resumo').innerHTML =
+    `<strong>${fmt(comRA)}</strong> de ${fmt(lista.length)} proposições no filtro citam alguma RA (${lista.length ? Math.round(100 * comRA / lista.length) : 0}%).`;
+
+  document.getElementById('mapa').innerHTML = RAS.map(([nome, curto, col, lin]) => {
+    const n = cont[nome];
+    return `<button type="button" class="ra e${classe(n, lim)}" style="grid-column:${col};grid-row:${lin}"
+      data-ra="${esc(nome)}" aria-pressed="${nome === raSel}" title="${esc(nome)}: ${n} proposição(ões)"
+      aria-label="${esc(nome)}: ${n} proposição(ões)"><span class="ra-nome">${esc(curto)}</span><span class="ra-n">${n}</span></button>`;
+  }).join('');
+
+  const faixas = lim.map((hi, i) => [i + 1, i ? lim[i - 1] + 1 : 1, hi]).filter(([, a, b]) => b >= a);
+  document.getElementById('legenda').innerHTML =
+    `<span class="sw" style="background:var(--escala-0);border:1px solid var(--border)"></span> 0 ` +
+    faixas.map(([k, a, b]) => `<span class="sw" style="background:var(--escala-${k})"></span> ${a === b ? a : a + '–' + b}`).join(' ');
+
+  renderPainel(lista, cont);
+  salvarURL();
+}
+
+function renderPainel(lista, cont) {
+  const painel = document.getElementById('painel');
+  if (!raSel) {
+    const rank = Object.entries(cont).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+    const max = rank[0]?.[1] || 1;
+    painel.innerHTML = `<h2>Ranking das RAs</h2><p class="sub">no filtro atual · clique numa RA para ver as proposições</p>` +
+      (rank.length ? `<ol class="rank colunas">${rank.map(([r, n]) => `<li><button type="button" data-ra="${esc(r)}">${esc(r)}</button><span class="n">${n}</span>
+        <span class="barra"><i style="width:${Math.round(100 * n / max)}%"></i></span></li>`).join('')}</ol>`
+        : `<p class="vazio">Nenhuma proposição deste filtro cita uma RA.</p>`);
+    return;
+  }
+  const daRA = lista.filter(p => p.ras.includes(raSel));
+  const porAutor = {};
+  daRA.forEach(p => p.autores.forEach(a => { porAutor[a] = (porAutor[a] || 0) + 1; }));
+  const top = Object.entries(porAutor).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  painel.innerHTML = `<h2>${esc(raSel)}</h2><p class="sub">${daRA.length} proposição(ões) no filtro atual · <a class="voltar" href="#topo-mapa">↑ voltar ao mapa</a> · <button type="button" class="limpar" data-ra="">ver ranking</button></p>` +
+    (top.length ? `<h3>Quem mais propôs aqui</h3><ol class="rank">${top.map(([a, n]) => `<li><span>${esc(a)}</span><span class="n">${n}</span></li>`).join('')}</ol>` : '') +
+    `<h3>Proposições</h3>` +
+    (daRA.length ? `<ul class="props">${daRA.map(p => {
+      const link = urlSegura(p.link);
+      return `<li><div class="meta">${esc(p.numero)} · ${esc(p.tipo)} · ${esc(p.autores.join(', ') || 'sem autor')} · ${esc(p.status)}</div>
+        <div class="ementa">${esc(p.ementa)}</div>${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer">ver na CLDF ↗</a>` : ''}</li>`;
+    }).join('')}</ul>` : `<p class="vazio">Nenhuma proposição deste filtro cita ${esc(raSel)}.</p>`);
+}
+
+function salvarURL() {
+  const q = new URLSearchParams();
+  const autor = document.getElementById('f-autor').value, tipo = document.getElementById('f-tipo').value;
+  if (autor) q.set('autor', autor); if (tipo) q.set('tipo', tipo); if (raSel) q.set('ra', raSel);
+  history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
+}
+
+function preencherFiltros() {
+  const cAutor = {}, cTipo = {};
+  props.forEach(p => { p.autores.forEach(a => { cAutor[a] = (cAutor[a] || 0) + 1; }); if (p.tipo) cTipo[p.tipo] = (cTipo[p.tipo] || 0) + 1; });
+  const opcoes = c => Object.keys(c).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(k => `<option value="${esc(k)}">${esc(k)} (${c[k]})</option>`).join('');
+  document.getElementById('f-autor').insertAdjacentHTML('beforeend', opcoes(cAutor));
+  document.getElementById('f-tipo').insertAdjacentHTML('beforeend', opcoes(cTipo));
+  const q = new URLSearchParams(location.search);
+  if (q.get('autor') && cAutor[q.get('autor')]) document.getElementById('f-autor').value = q.get('autor');
+  if (q.get('tipo') && cTipo[q.get('tipo')]) document.getElementById('f-tipo').value = q.get('tipo');
+  if (q.get('ra') && RAS.some(([n]) => n === q.get('ra'))) raSel = q.get('ra');
+}
+
+document.addEventListener('click', e => {
+  const alvo = e.target.closest('[data-ra]');
+  if (!alvo) return;
+  const ra = alvo.dataset.ra;
+  raSel = (ra && ra !== raSel) ? ra : '';
+  render();
+  if (raSel && alvo.classList.contains('ra')) document.getElementById('painel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.getElementById('f-autor').addEventListener('change', render);
+document.getElementById('f-tipo').addEventListener('change', render);
+document.getElementById('limpar').addEventListener('click', () => {
+  document.getElementById('f-autor').value = ''; document.getElementById('f-tipo').value = ''; raSel = ''; render();
+});
+
+async function init() {
+  try {
+    const resp = await fetch(`${DADOS_URL}/proposicoes.json`, { cache: 'no-cache' });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const dados = await resp.json();
+    props = dados.map(p => ({ ...p, autores: autoresDe(p), ras: rasDaEmenta(p.ementa) }));
+    preencherFiltros();
+    render();
+  } catch (e) {
+    console.error(e);
+    document.getElementById('resumo').textContent = 'Erro ao carregar os dados. Tente recarregar a página.';
+  }
+}
+init();
+</script>
+</body>
+</html>
