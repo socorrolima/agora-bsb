@@ -68,6 +68,16 @@ body{font-family:'Newsreader',Georgia,serif;background:var(--bg);color:var(--ink
 .props .ementa{font-size:.88rem;line-height:1.4}
 .props a{font-family:'DM Mono',monospace;font-size:.62rem;color:var(--verde-escuro)}
 .vazio{font-family:'DM Mono',monospace;font-size:.75rem;color:var(--ink3)}
+.perfil{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:.25rem}
+.perfil th{font-family:'DM Mono',monospace;font-weight:400;font-size:.6rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;text-align:right;padding:4px 6px;border-bottom:1px solid var(--border)}
+.perfil th:first-child,.perfil td:first-child{text-align:left}
+.perfil td{padding:5px 6px;border-bottom:1px solid var(--bg2);text-align:right;font-family:'DM Mono',monospace;font-size:.75rem}
+.perfil td:first-child{font-family:'Newsreader',Georgia,serif;font-size:.88rem}
+.perfil tr.destaque td{background:#FFF7DB}
+.perfil .acima{color:var(--saude);font-weight:500}
+.perfil small{display:block;font-family:'DM Mono',monospace;font-size:.58rem;color:var(--ink3)}
+.fonte{font-family:'DM Mono',monospace;font-size:.6rem;color:var(--ink3);margin-top:.4rem}
+.fonte a{color:var(--verde-escuro)}
 
 .metodo{margin-top:2rem;background:var(--bg2);border-radius:var(--radius);padding:1rem 1.25rem;font-size:.92rem;color:var(--ink2);max-width:80ch}
 .metodo summary{font-family:'Syne',sans-serif;font-weight:600;cursor:pointer;color:var(--ink)}
@@ -75,7 +85,7 @@ body{font-family:'Newsreader',Georgia,serif;background:var(--bg);color:var(--ink
 .metodo li{margin-bottom:.3rem}
 
 @media(max-width:900px){.wrap{padding:1rem}.masthead{padding:0 1rem}.filtros select{min-width:0;width:100%}.filtros label{flex:1 1 200px}}
-@media(max-width:720px){.dica-rolagem{display:block}.mapa{gap:4px}.ra{padding:4px;border-radius:4px}}
+@media(max-width:720px){.perfil th:nth-child(3),.perfil td:nth-child(3){display:none}.dica-rolagem{display:block}.mapa{gap:4px}.ra{padding:4px;border-radius:4px}}
 </style>
 <link rel="stylesheet" href="tema.css">
 </head>
@@ -93,11 +103,13 @@ body{font-family:'Newsreader',Georgia,serif;background:var(--bg);color:var(--ink
 
 <main class="wrap">
   <h1 class="page-title">Atuação por região administrativa</h1>
-  <p class="page-sub">Quantas proposições da CLDF citam cada RA do DF. Filtre por deputado(a) ou tipo e clique numa região para ver o que foi proposto para ela. Mostra <strong>onde</strong> cada parlamentar atua, não se a proposta foi atendida.</p>
+  <p class="page-sub">Quantas proposições da CLDF citam cada RA do DF. Filtre por deputado(a), tipo ou tema e clique numa região para ver o que foi proposto para ela e o perfil dos moradores segundo a PDAD 2024. Mostra <strong>onde</strong> cada parlamentar atua, não se a proposta foi atendida.</p>
 
   <div class="filtros">
     <label>Deputado(a)<select id="f-autor"><option value="">Todos</option></select></label>
     <label>Tipo<select id="f-tipo"><option value="">Todos</option></select></label>
+    <label>Tema<select id="f-tema"><option value="">Todos</option></select></label>
+    <label>Medida<select id="f-medida"><option value="n">Número de proposições</option><option value="hab">Por 10 mil habitantes</option></select></label>
     <button class="limpar" id="limpar" type="button">Limpar filtros</button>
   </div>
   <p class="resumo" id="resumo" aria-live="polite">Carregando dados…</p>
@@ -122,6 +134,9 @@ body{font-family:'Newsreader',Georgia,serif;background:var(--bg);color:var(--ink
       <li>A maioria das proposições com local são <strong>Indicações</strong>: pedidos do parlamentar ao governo (uma obra, um serviço). Elas não obrigam o governo, e os dados não dizem se o pedido foi atendido.</li>
       <li>O mapa mede <strong>atuação</strong> (o que foi proposto para cada lugar), não efetividade nem qualidade. Uma etapa futura pode cruzar com as leis publicadas no Diário Oficial.</li>
       <li>São 35 RAs. Fonte das proposições: API pública do PLE da CLDF, coletada diariamente.</li>
+      <li><strong>Perfil da RA e "por 10 mil habitantes"</strong>: microdados da PDAD-A 2024 do IPEDF (pesquisa por amostra de domicílios), com o peso amostral. "Não sabe" e "não se aplica" ficam fora das porcentagens. É a população urbana de cada RA; a área rural do DF entra só no total do DF.</li>
+      <li>Os indicadores mostram quanto da população <strong>depende</strong> do serviço público ou vive sem ele (sem plano de saúde, sem rede de esgoto…), não a qualidade do serviço. "Sem policiamento regular" é a percepção dos moradores, não um índice de crimes. A renda ficou de fora: no arquivo público, a maioria dos domicílios não tem renda informada.</li>
+      <li>RAs pequenas têm amostra menor e, portanto, mais margem de erro; o perfil avisa quando a amostra tem menos de 300 domicílios. A PDAD é de 2024 e as proposições, de 2025 em diante.</li>
     </ul>
   </details>
 </main>
@@ -139,14 +154,22 @@ function urlSegura(u) {
 const autoresDe = p => (p.autor || '').split(',').map(a => a.trim()).filter(a => a.length > 2);
 const fmt = n => n.toLocaleString('pt-BR');
 
+const TEMAS = { saude: 'Saúde', educacao: 'Educação', assistencia_social: 'Assistência social', habitacao: 'Habitação', seguranca: 'Segurança' };
+let pdad = null;         // indicadores da PDAD por RA (dados/ras_indicadores.json); null se não carregou
 let props = [];          // proposições com a lista de RAs já calculada
 let raSel = '';          // RA selecionada no mapa ('' = nenhuma)
 
-function filtradas() {
+function filtradas(ignorarTema = false) {
   const autor = document.getElementById('f-autor').value;
   const tipo = document.getElementById('f-tipo').value;
-  return props.filter(p => (!autor || p.autores.includes(autor)) && (!tipo || p.tipo === tipo));
+  const tema = ignorarTema ? '' : document.getElementById('f-tema').value;
+  return props.filter(p => (!autor || p.autores.includes(autor)) && (!tipo || p.tipo === tipo) && (!tema || (p.temas || []).includes(tema)));
 }
+const porHab = () => document.getElementById('f-medida').value === 'hab' && pdad;
+// Valor mostrado para a RA: número de proposições ou proposições por 10 mil habitantes
+const valor = (nome, n) => porHab() ? 1e4 * n / pdad.ras[nome].populacao : n;
+const fmtV = v => porHab() ? v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : fmt(v);
+const pct = v => v == null ? '–' : v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
 
 function contarPorRA(lista) {
   const c = Object.fromEntries(RAS.map(([n]) => [n, 0]));
@@ -156,13 +179,15 @@ function contarPorRA(lista) {
 
 // Faixas em raiz quadrada: separam melhor os valores do meio quando uma RA
 // concentra muito mais que as outras. Faixa k vai até max·(k/5)².
-const limites = max => [1, 2, 3, 4, 5].map(k => Math.max(k, Math.floor(max * (k / 5) ** 2)));
-const classe = (n, lim) => n === 0 ? 0 : 1 + lim.findIndex(l => n <= l);
+// Com números inteiros (contagem) as faixas são arredondadas; por habitante, não.
+const limites = max => [1, 2, 3, 4, 5].map(k => porHab() ? max * (k / 5) ** 2 : Math.max(k, Math.floor(max * (k / 5) ** 2)));
+const classe = (n, lim) => n === 0 ? 0 : 1 + lim.findIndex(l => n <= l + 1e-9);
 
 function render() {
   const lista = filtradas();
   const cont = contarPorRA(lista);
-  const max = Math.max(1, ...Object.values(cont));
+  const val = Object.fromEntries(RAS.map(([n]) => [n, valor(n, cont[n])]));
+  const max = Math.max(porHab() ? 1e-9 : 1, ...Object.values(val));
   const lim = limites(max); lim[4] = Math.max(lim[4], max);
   const comRA = lista.filter(p => p.ras.length).length;
 
@@ -170,28 +195,31 @@ function render() {
     `<strong>${fmt(comRA)}</strong> de ${fmt(lista.length)} proposições no filtro citam alguma RA (${lista.length ? Math.round(100 * comRA / lista.length) : 0}%).`;
 
   document.getElementById('mapa').innerHTML = RAS.map(([nome, curto, col, lin]) => {
-    const n = cont[nome];
-    return `<button type="button" class="ra e${classe(n, lim)}" style="grid-column:${col};grid-row:${lin}"
-      data-ra="${esc(nome)}" aria-pressed="${nome === raSel}" title="${esc(nome)}: ${n} proposição(ões)"
-      aria-label="${esc(nome)}: ${n} proposição(ões)"><span class="ra-nome">${esc(curto)}</span><span class="ra-n">${n}</span></button>`;
+    const n = cont[nome], v = val[nome];
+    const rotulo = `${esc(nome)}: ${n} proposição(ões)` + (porHab() ? `, ${fmtV(v)} por 10 mil habitantes` : '');
+    return `<button type="button" class="ra e${classe(v, lim)}" style="grid-column:${col};grid-row:${lin}"
+      data-ra="${esc(nome)}" aria-pressed="${nome === raSel}" title="${rotulo}"
+      aria-label="${rotulo}"><span class="ra-nome">${esc(curto)}</span><span class="ra-n">${fmtV(v)}</span></button>`;
   }).join('');
 
-  const faixas = lim.map((hi, i) => [i + 1, i ? lim[i - 1] + 1 : 1, hi]).filter(([, a, b]) => b >= a);
-  document.getElementById('legenda').innerHTML =
+  const faixas = porHab()
+    ? lim.map((hi, i) => [i + 1, i ? fmtV(lim[i - 1]) : '0', fmtV(hi)]).map(([k, a, b]) => [k, `${a}–${b}`])
+    : lim.map((hi, i) => [i + 1, i ? lim[i - 1] + 1 : 1, hi]).filter(([, a, b]) => b >= a).map(([k, a, b]) => [k, a === b ? a : a + '–' + b]);
+  document.getElementById('legenda').innerHTML = (porHab() ? 'por 10 mil hab.: ' : '') +
     `<span class="sw" style="background:var(--escala-0);border:1px solid var(--border)"></span> 0 ` +
-    faixas.map(([k, a, b]) => `<span class="sw" style="background:var(--escala-${k})"></span> ${a === b ? a : a + '–' + b}`).join(' ');
+    faixas.map(([k, t]) => `<span class="sw" style="background:var(--escala-${k})"></span> ${t}`).join(' ');
 
-  renderPainel(lista, cont);
+  renderPainel(lista, cont, val);
   salvarURL();
 }
 
-function renderPainel(lista, cont) {
+function renderPainel(lista, cont, val) {
   const painel = document.getElementById('painel');
   if (!raSel) {
-    const rank = Object.entries(cont).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+    const rank = Object.entries(val).filter(([r]) => cont[r] > 0).sort((a, b) => b[1] - a[1]);
     const max = rank[0]?.[1] || 1;
-    painel.innerHTML = `<h2>Ranking das RAs</h2><p class="sub">no filtro atual · clique numa RA para ver as proposições</p>` +
-      (rank.length ? `<ol class="rank colunas">${rank.map(([r, n]) => `<li><button type="button" data-ra="${esc(r)}">${esc(r)}</button><span class="n">${n}</span>
+    painel.innerHTML = `<h2>Ranking das RAs</h2><p class="sub">no filtro atual${porHab() ? ' · proposições por 10 mil habitantes' : ''} · clique numa RA para ver as proposições</p>` +
+      (rank.length ? `<ol class="rank colunas">${rank.map(([r, n]) => `<li><button type="button" data-ra="${esc(r)}">${esc(r)}</button><span class="n">${fmtV(n)}</span>
         <span class="barra"><i style="width:${Math.round(100 * n / max)}%"></i></span></li>`).join('')}</ol>`
         : `<p class="vazio">Nenhuma proposição deste filtro cita uma RA.</p>`);
     return;
@@ -201,6 +229,7 @@ function renderPainel(lista, cont) {
   daRA.forEach(p => p.autores.forEach(a => { porAutor[a] = (porAutor[a] || 0) + 1; }));
   const top = Object.entries(porAutor).sort((a, b) => b[1] - a[1]).slice(0, 5);
   painel.innerHTML = `<h2>${esc(raSel)}</h2><p class="sub">${daRA.length} proposição(ões) no filtro atual · <a class="voltar" href="#topo-mapa">↑ voltar ao mapa</a> · <button type="button" class="limpar" data-ra="">ver ranking</button></p>` +
+    perfil(raSel) +
     (top.length ? `<h3>Quem mais propôs aqui</h3><ol class="rank">${top.map(([a, n]) => `<li><span>${esc(a)}</span><span class="n">${n}</span></li>`).join('')}</ol>` : '') +
     `<h3>Proposições</h3>` +
     (daRA.length ? `<ul class="props">${daRA.map(p => {
@@ -210,10 +239,33 @@ function renderPainel(lista, cont) {
     }).join('')}</ul>` : `<p class="vazio">Nenhuma proposição deste filtro cita ${esc(raSel)}.</p>`);
 }
 
+// Perfil da RA na PDAD ao lado das proposições de cada tema (com os filtros de
+// deputado e tipo, sem o de tema, para comparar os temas entre si).
+function perfil(ra) {
+  if (!pdad || !pdad.ras[ra]) return '';
+  const r = pdad.ras[ra], df = pdad.df, temaSel = document.getElementById('f-tema').value;
+  const daRA = filtradas(true).filter(p => p.ras.includes(ra));
+  const nTema = t => daRA.filter(p => (p.temas || []).includes(t)).length;
+  const linhas = Object.entries(pdad.indicadores).map(([k, ind]) => {
+    const acima = r[k] != null && df[k] != null && r[k] > df[k];
+    return `<tr class="${ind.tema === temaSel ? 'destaque' : ''}"><td>${esc(ind.rotulo)}<small>${esc(TEMAS[ind.tema] || ind.tema)}</small></td>
+      <td class="${acima ? 'acima' : ''}">${pct(r[k])}</td><td>${pct(df[k])}</td><td>${nTema(ind.tema)}</td></tr>`;
+  }).join('');
+  const pequena = r.amostra_domicilios < 300
+    ? ` · <strong>amostra pequena (${fmt(r.amostra_domicilios)} domicílios): números com mais margem de erro</strong>` : '';
+  return `<h3>Perfil dos moradores (PDAD 2024)</h3>
+    <p class="sub">${fmt(r.populacao)} habitantes${pequena}</p>
+    <table class="perfil"><thead><tr><th>Indicador</th><th>${esc(ra)}</th><th>DF</th><th title="Proposições deste tema que citam a RA, com os filtros de deputado e tipo">Proposições do tema aqui</th></tr></thead>
+    <tbody>${linhas}</tbody></table>
+    <p class="fonte">Em vermelho: acima da média do DF. Fonte: <a href="${urlSegura(pdad.url)}" target="_blank" rel="noopener noreferrer">${esc(pdad.fonte)}</a>, microdados, com peso amostral.</p>`;
+}
+
 function salvarURL() {
   const q = new URLSearchParams();
   const autor = document.getElementById('f-autor').value, tipo = document.getElementById('f-tipo').value;
-  if (autor) q.set('autor', autor); if (tipo) q.set('tipo', tipo); if (raSel) q.set('ra', raSel);
+  const tema = document.getElementById('f-tema').value, medida = document.getElementById('f-medida').value;
+  if (autor) q.set('autor', autor); if (tipo) q.set('tipo', tipo); if (tema) q.set('tema', tema);
+  if (medida === 'hab') q.set('medida', 'hab'); if (raSel) q.set('ra', raSel);
   history.replaceState(null, '', q.toString() ? `?${q}` : location.pathname);
 }
 
@@ -223,9 +275,16 @@ function preencherFiltros() {
   const opcoes = c => Object.keys(c).sort((a, b) => a.localeCompare(b, 'pt-BR')).map(k => `<option value="${esc(k)}">${esc(k)} (${c[k]})</option>`).join('');
   document.getElementById('f-autor').insertAdjacentHTML('beforeend', opcoes(cAutor));
   document.getElementById('f-tipo').insertAdjacentHTML('beforeend', opcoes(cTipo));
+  const cTema = {}; props.forEach(p => (p.temas || []).forEach(t => { if (TEMAS[t]) cTema[t] = (cTema[t] || 0) + 1; }));
+  document.getElementById('f-tema').insertAdjacentHTML('beforeend',
+    Object.keys(TEMAS).filter(t => cTema[t]).map(t => `<option value="${t}">${TEMAS[t]} (${cTema[t]})</option>`).join(''));
+  const medida = document.getElementById('f-medida');
+  if (!pdad) { medida.value = 'n'; medida.disabled = true; medida.title = 'Dados de população indisponíveis no momento'; }
   const q = new URLSearchParams(location.search);
   if (q.get('autor') && cAutor[q.get('autor')]) document.getElementById('f-autor').value = q.get('autor');
   if (q.get('tipo') && cTipo[q.get('tipo')]) document.getElementById('f-tipo').value = q.get('tipo');
+  if (q.get('tema') && cTema[q.get('tema')]) document.getElementById('f-tema').value = q.get('tema');
+  if (q.get('medida') === 'hab' && pdad) medida.value = 'hab';
   if (q.get('ra') && RAS.some(([n]) => n === q.get('ra'))) raSel = q.get('ra');
 }
 
@@ -239,11 +298,25 @@ document.addEventListener('click', e => {
 });
 document.getElementById('f-autor').addEventListener('change', render);
 document.getElementById('f-tipo').addEventListener('change', render);
+document.getElementById('f-tema').addEventListener('change', render);
+document.getElementById('f-medida').addEventListener('change', render);
 document.getElementById('limpar').addEventListener('click', () => {
-  document.getElementById('f-autor').value = ''; document.getElementById('f-tipo').value = ''; raSel = ''; render();
+  ['f-autor', 'f-tipo', 'f-tema'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('f-medida').value = 'n'; raSel = ''; render();
 });
 
+// A PDAD é opcional: se não carregar, o mapa funciona só com a contagem.
+async function carregarPDAD() {
+  try {
+    const r = await fetch('dados/ras_indicadores.json');
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json();
+    return RAS.every(([n]) => d.ras?.[n]?.populacao > 0) ? d : null;
+  } catch (e) { console.warn('PDAD indisponível:', e); return null; }
+}
+
 async function init() {
+  pdad = await carregarPDAD();
   try {
     const resp = await fetch(`${DADOS_URL}/proposicoes.json`, { cache: 'no-cache' });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
